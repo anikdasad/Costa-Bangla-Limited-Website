@@ -1,0 +1,1 @@
+Create a placeholder.png image file in assets folder - you can use any gray 400x300 placeholder image

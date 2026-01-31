@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Database Setup</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; }
+        .setup-container { max-width: 500px; width: 100%; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+    <div class="container setup-container">
+        <div class="card">
+            <div class="card-header bg-primary text-white p-4">
+                <h4 class="mb-0">🔧 Database Setup</h4>
+                <small class="text-light">Initialize database for admin login</small>
+            </div>
+            <div class="card-body p-4">
+                <div id="output"></div>
+                <button class="btn btn-primary btn-lg w-100" onclick="runSetup()">
+                    ▶ Run Setup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function runSetup() {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Processing...';
+        
+        document.getElementById('output').innerHTML = '';
+        
+        fetch('database-setup.php', {
+            method: 'POST'
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = '▶ Run Setup';
+            
+            let html = '';
+            if (data.success) {
+                html += '<div class="alert alert-success mb-3">';
+                html += '<strong>✅ Setup Successful!</strong><br>';
+                html += '<pre class="mb-0 mt-2" style="font-size: 0.85rem; max-height: 200px; overflow-y: auto;">' + 
+                        data.message.split('\n').join('<br>') + '</pre>';
+                html += '</div>';
+                html += '<div class="alert alert-info">';
+                html += '<strong>📝 Admin Login Details:</strong><br>';
+                html += '<code>Email:</code> admin@demo.com<br>';
+                html += '<code>Password:</code> Admin@12345<br><br>';
+                html += '<a href="admin/login.php" class="btn btn-sm btn-primary">Go to Admin Login →</a>';
+                html += '</div>';
+            } else {
+                html += '<div class="alert alert-danger">';
+                html += '<strong>❌ Error:</strong><br>' + data.message;
+                html += '</div>';
+            }
+            
+            document.getElementById('output').innerHTML = html;
+        })
+        .catch(e => {
+            btn.disabled = false;
+            btn.innerHTML = '▶ Run Setup';
+            document.getElementById('output').innerHTML = '<div class="alert alert-danger">❌ Error: ' + e.message + '</div>';
+        });
+    }
+    </script>
+</body>
+</html>
